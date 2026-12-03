@@ -121,6 +121,7 @@ pipeline {
 
                         echo "Starting Unity build..."
                         set +e
+                        NODE_OPTIONS="--dns-result-order=ipv4first --no-network-family-autoselection" \
                         xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" \
                         "$UNITY_PATH/Unity" \
                           -quit -batchmode -nographics \
@@ -225,6 +226,7 @@ pipeline {
 
                         echo "Starting Unity build..."
                         set +e
+                        NODE_OPTIONS="--dns-result-order=ipv4first --no-network-family-autoselection" \
                         xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" \
                         "$UNITY_PATH/Unity" \
                           -quit -batchmode -nographics \
