@@ -94,7 +94,7 @@ pipeline {
                         mkdir -p "$TMP_BUILD_DIR"
 
                         echo "Copying project to safe /tmp partition..."
-                        rsync -a "$REPO_DIR/" "$TMP_BUILD_DIR/"
+                        rsync -a --exclude=/Builds/ --exclude=/JenkinsLogs/ --exclude=/Signing/ "$REPO_DIR/" "$TMP_BUILD_DIR/"
 
                         mkdir -p "$TMP_BUILD_DIR/Signing"
 
@@ -198,7 +198,7 @@ pipeline {
                         mkdir -p "$TMP_BUILD_DIR"
 
                         echo "Copying project to safe /tmp partition..."
-                        rsync -a "$REPO_DIR/" "$TMP_BUILD_DIR/"
+                        rsync -a --exclude=/Builds/ --exclude=/JenkinsLogs/ --exclude=/Signing/ "$REPO_DIR/" "$TMP_BUILD_DIR/"
 
                         mkdir -p "$TMP_BUILD_DIR/Signing"
 
