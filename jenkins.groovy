@@ -289,8 +289,8 @@ pipeline {
         success {
             withCredentials([string(credentialsId: 'TELEGRAM_BOT_TOKEN', variable: 'BOT_TOKEN')]) {
                 script {
-                    def TELEGRAM_CHAT_ID = '-1002435889483'
-                    def TELEGRAM_THREAD_ID = '1236'
+                    def TELEGRAM_CHAT_ID = '-1003634952945'
+                    def TELEGRAM_THREAD_ID = '16920'
                     def completedAt = new Date().format('yyyy-MM-dd HH:mm:ss z', TimeZone.getTimeZone('Asia/Tashkent'))
                     def commitShort = sh(script: 'git -C src rev-parse --short HEAD', returnStdout: true).trim()
                     def buildUrl = env.BUILD_URL ?: ''
@@ -369,8 +369,8 @@ pipeline {
 
             withCredentials([string(credentialsId: 'TELEGRAM_BOT_TOKEN', variable: 'BOT_TOKEN')]) {
                 script {
-                    def TELEGRAM_CHAT_ID = '-1002435889483'
-                    def TELEGRAM_THREAD_ID = '1236'
+                    def TELEGRAM_CHAT_ID = '-1003634952945'
+                    def TELEGRAM_THREAD_ID = '16920'
 
                     def MESSAGE = 'Build Failed!\n' +
                                   "Project: ${PROJECT_NAME}\n" +
