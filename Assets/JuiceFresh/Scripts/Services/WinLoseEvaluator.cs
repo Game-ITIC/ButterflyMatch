@@ -44,9 +44,8 @@ namespace JuiceFresh.Scripts
             if (_levelManager.target == Target.SCORE)
                 return LevelManager.Score >= GetScoresOfTargetStars();
 
-            if (LevelManager.Score < _levelManager.star1)
-                return false;
-
+            // The goal alone wins the level; the score only decides the stars (a win is at least 1 star).
+            // A hidden "score >= star1" condition here made finished levels ask for extra moves or fail.
             return _levelManager.target switch
             {
                 Target.BLOCKS => _levelManager.TargetBlocks <= 0,

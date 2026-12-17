@@ -28,6 +28,7 @@ public class PlayingState : GameStateBase
 
     private int _movesInProgress;
     private bool _startCheckPending;
+    private bool _goalCheckPending;
     private float _startCheckAt;
     private int _deadStartRebuilds;
 
@@ -57,12 +58,16 @@ public class PlayingState : GameStateBase
         if (levelManager.limitType == LIMIT.TIME)
             RestartTimer();
 
+        _goalCheckPending = true;
         _startCheckPending = true;
         _startCheckAt = Time.time + StartCheckDelay;
     }
 
     public override void UpdateState()
     {
+        if (FinishedWhileNotPlaying())
+            return;
+
         if (RebuildIfStartedDead())
             return;
 
@@ -109,22 +114,31 @@ public class PlayingState : GameStateBase
 
         levelManager.moveID++;
 
+        bool hasPossibleMoves;
         try
         {
             await levelManager.FindMatches();
+
+            hasPossibleMoves = _possibleMoves.HasPossibleMoves();
+
+            // The last goal piece may still be flying to its counter: its landing wins the level, so the board
+            // must not be rebuilt before that. Input stays locked because the move is still in progress.
+            if (!hasPossibleMoves)
+                await UniTask.WaitWhile(() => levelManager != null && levelManager.ingredientFly);
         }
         finally
         {
             _movesInProgress--;
         }
 
-        if (!_possibleMoves.HasPossibleMoves())
-        {
-            HandleNoMatches();
+        if (levelManager == null)
             return;
-        }
 
         levelManager.CheckWinLose();
+
+        // Does nothing if the move has just ended the level.
+        if (!hasPossibleMoves)
+            HandleNoMatches();
     }
 
     #endregion
@@ -225,6 +239,19 @@ public class PlayingState : GameStateBase
     }
 
     #endregion
+
+    // A goal piece that lands during a pause or a board rebuild is counted, but CheckWinLose only works while
+    // Playing. Without this check on return the finished level waited for one more move.
+    private bool FinishedWhileNotPlaying()
+    {
+        if (!_goalCheckPending || levelManager.gameStatus != GameState.Playing
+            || levelManager.DragBlocked || IsMoveInProgress || levelManager.ingredientFly)
+            return false;
+
+        _goalCheckPending = false;
+        levelManager.CheckWinLose();
+        return levelManager.gameStatus != GameState.Playing;
+    }
 
     // The check after a move never runs if the board has no chain from the start (walls split level 36 into
     // single rows), and the player could not make that first move.
